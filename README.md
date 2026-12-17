@@ -15,11 +15,18 @@ shapes and motion.
 
 </div>
 
-<!--
-  Screenshots: put pictures in a docs/ folder and link them here, e.g.
-  ![Bar and control center](docs/control-center.png)
-  ![Overview](docs/overview.png)
--->
+![Control center](docs/control-center.jpg)
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Media panel with synced lyrics](docs/media-panel.jpg) | ![Lock screen](docs/lock-screen.jpg) |
+| Media panel with synced lyrics and cover colours | Lock screen with the player and lyrics |
+| ![Overview, all workspaces](docs/overview-all.jpg) | ![Overview, one workspace](docs/overview-workspace.jpg) |
+| Overview of all workspaces | Overview of one workspace |
+| ![Taking a screenshot](docs/screenshotting.jpg) | ![Recording a window](docs/recording.jpg) |
+| Capture tool: screenshot | Capture tool: recording |
 
 ## Contents
 
@@ -97,7 +104,7 @@ NewBar checks for these at start-up and names anything missing in its log.
 | `xdg-user-dirs` | finding your Pictures and Videos folders |
 | `libnotify` (`notify-send`) | recording and OCR notifications |
 | Plasma Browser Integration (browser add-on) | browser media in the player |
-| Kaiku | synced lyrics (only if you use it as your player) |
+| [Kaiku](https://github.com/Su0pp/Kaiku) | synced lyrics (only if you use it as your player) |
 
 On Arch Linux most of these can be installed in one go. Some packages, such as the Google
 Sans font and `gpu-screen-recorder`, may only be in the AUR:
@@ -114,14 +121,16 @@ NewBar is plain QML, so there is nothing to build. Quickshell loads it straight 
 config folder.
 
 ```sh
-git clone https://github.com/Su0pp/NewBar ~/.config/quickshell/NewBar
+git clone https://github.com/Su0pp/NewBar.git ~/.config/quickshell/NewBar
 qs -c NewBar
 ```
 
-To start it with Hyprland, add this to your Hyprland config:
+To start it with Hyprland, add this to your Hyprland config (`hyprland.lua`):
 
-```ini
-exec-once = qs -c NewBar
+```lua
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -c NewBar")
+end)
 ```
 
 To update it, run `git pull` in `~/.config/quickshell/NewBar` and restart the shell (the
@@ -129,9 +138,9 @@ launcher has a "Restart the shell" action).
 
 ### Recommended Hyprland rules
 
-```ini
-# keep the capture overlay out of screenshots on close
-layerrule = noanim, capture
+```lua
+-- keep the capture overlay out of screenshots as it closes
+hl.layer_rule({ match = { namespace = "capture" }, no_anim = true })
 ```
 
 ## Keybinds and IPC
@@ -149,22 +158,18 @@ Everything else is opened from the bar. These commands are meant to be bound to 
 | `qs -c NewBar ipc call capture record` | open the capture tool for a recording, or stop the running one |
 | `qs -c NewBar ipc call capture cancel` | drop a delayed capture that is still waiting |
 
-Example binds (`hyprland.conf`):
-
-```ini
-bind = SUPER, R, exec, qs -c NewBar ipc call launcher toggle
-bind = SUPER, V, exec, qs -c NewBar ipc call launcher clipboard
-bind = SUPER, TAB, exec, qs -c NewBar ipc call overview toggle
-bind = ALT, TAB, exec, qs -c NewBar ipc call overview cycle
-bind = SUPER, L, exec, qs -c NewBar ipc call lock lock
-bind = SUPER SHIFT, S, exec, qs -c NewBar ipc call capture screenshot
-```
-
-The same with a Lua config:
+Example binds (`hyprland.lua`):
 
 ```lua
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("qs -c NewBar ipc call launcher toggle"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("qs -c NewBar ipc call capture screenshot"))
+local mainMod = "SUPER"
+local newbar = "qs -c NewBar ipc call "
+
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(newbar .. "launcher toggle"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(newbar .. "launcher clipboard"))
+hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd(newbar .. "overview toggle"))
+hl.bind("ALT + TAB", hl.dsp.exec_cmd(newbar .. "overview cycle"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(newbar .. "lock lock"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(newbar .. "capture screenshot"))
 ```
 
 ## Configuration
@@ -315,7 +320,7 @@ The History chip lists the last 200 notifications.
 <summary><b>Media and lyrics</b></summary>
 
 The player pill opens the media panel, with a cava visualiser. When the player is
-Kaiku, the panel widens to show the full lyrics. The current line is
+[Kaiku](https://github.com/Su0pp/Kaiku), the panel widens to show the full lyrics. The current line is
 enlarged, and the words light up as they're sung when the lyrics have word timings. Scroll
 to read ahead, or click a line to jump the song to it. The bar pill, the control center player
 and the lock screen can show the current line too (`:settings`).
@@ -366,8 +371,8 @@ pam/             PAM service for the lock screen
   there at start-up.
 - **"Quickshell was built against Qt …"**: Qt was updated without rebuilding Quickshell.
   Reinstall or rebuild the Quickshell package.
-- **The capture overlay shows up in screenshots**: add `layerrule = noanim, capture` to the
-  Hyprland config.
+- **The capture overlay shows up in screenshots**: add the `no_anim` layer rule from
+  [Installation](#recommended-hyprland-rules) to the Hyprland config.
 - **gpu-screen-recorder (Flatpak) fails to record**: in `:settings`, turn on "Capture:
   gpu-screen-recorder uses the screen-share portal" to let the portal pick what to record.
 - **No word tools**: install the `words` package, or put a word list in
